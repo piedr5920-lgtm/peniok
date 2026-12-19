@@ -1,0 +1,1235 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+ content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ПЕНЁК ONLINE</title>
+
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+ --gold:#e8c477;
+ --green:#19845b;
+ --dark:#0a241c;
+}
+body{
+ margin:0;
+ min-height:100vh;
+ color:#fff5da;
+ font-family:Arial,sans-serif;
+ background:radial-gradient(ellipse at top,#174a37,#071a13);
+ overscroll-behavior:none;
+}
+button,input,select{font:inherit}
+button{
+ padding:13px 20px;
+ border:1px solid #c8a35d;
+ border-radius:10px;
+ background:linear-gradient(#23855f,#125438);
+ color:#fff7df;
+ font-weight:bold;
+ cursor:pointer;
+ transition:.18s;
+}
+button:hover:not(:disabled){
+ transform:translateY(-2px);
+ filter:brightness(1.2);
+}
+button:disabled{opacity:.4;cursor:default}
+input,select{
+ padding:13px;
+ background:#0a291f;
+ color:white;
+ border:1px solid #987a42;
+ border-radius:10px;
+ min-width:0;
+}
+h1,h2,h3{font-family:Georgia,serif}
+h1{
+ color:var(--gold);
+ font-size:clamp(40px,8vw,72px);
+ letter-spacing:6px;
+ margin:10px 0;
+}
+h2{color:var(--gold)}
+.hidden{display:none!important}
+.center{text-align:center}
+.muted{color:#acc9b8;font-size:13px}
+.gold{color:var(--gold)}
+#menu,#lobby{
+ max-width:520px;
+ margin:7vh auto;
+ padding:35px;
+ text-align:center;
+ background:#09271fec;
+ border:2px solid #b08b4e;
+ border-radius:25px;
+ box-shadow:0 20px 80px #0008;
+}
+#menu input,#menu button,#lobby>button{
+ display:block;
+ width:100%;
+ margin:13px 0;
+}
+.logo{font-size:40px;letter-spacing:10px}
+.red{color:#ca303b}
+#status{
+ text-align:center;
+ color:#ffda8c;
+ padding:10px;
+ min-height:37px;
+}
+#link{
+ width:100%;
+ font-size:12px;
+}
+.person{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ padding:13px;
+ border-radius:10px;
+ background:#ffffff0c;
+ margin-bottom:8px;
+}
+.toolbar{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ flex-wrap:wrap;
+ gap:10px;
+ padding:12px 20px;
+ background:#071e17;
+ border-bottom:1px solid #be9955;
+}
+.brand{
+ font:bold 24px Georgia;
+ color:var(--gold);
+ letter-spacing:3px;
+}
+#table{
+ max-width:1400px;
+ margin:12px auto;
+ min-height:75vh;
+ border:15px solid #704125;
+ border-radius:70px;
+ padding:22px;
+ background:
+ repeating-linear-gradient(45deg,
+ #ffffff02 0px,#ffffff02 1px,
+ transparent 1px,transparent 4px),
+ radial-gradient(ellipse,#23794e,#0c4d34 75%,#0a3827);
+ box-shadow:
+ inset 0 0 60px #0008,
+ 0 0 0 3px #a66e3a,
+ 0 0 30px #0008;
+}
+#players{
+ display:flex;
+ justify-content:center;
+ flex-wrap:wrap;
+ gap:12px;
+}
+.player{
+ min-width:145px;
+ padding:10px 16px;
+ background:#052b20b5;
+ border:2px solid transparent;
+ border-radius:17px;
+ text-align:center;
+}
+.active{
+ border-color:#f7d37b;
+ box-shadow:0 0 18px #edc86a66;
+}
+.playerName{
+ font-weight:bold;
+ margin-bottom:7px;
+ overflow-wrap:anywhere;
+}
+.card{
+ position:relative;
+ display:inline-flex;
+ align-items:center;
+ justify-content:center;
+ flex-shrink:0;
+ width:74px;
+ height:108px;
+ background:linear-gradient(135deg,#fff,#eeeade);
+ border:2px solid #d3cabc;
+ border-radius:8px;
+ color:#181a19;
+ box-shadow:0 4px 8px #0005;
+ font-family:Georgia,serif;
+ user-select:none;
+ vertical-align:middle;
+ transition:transform .18s;
+}
+.card .middle{font-size:40px}
+.card .corner{
+ position:absolute;
+ top:5px;
+ left:6px;
+ font-size:19px;
+ font-weight:bold;
+ line-height:1;
+}
+.card .bottom{
+ position:absolute;
+ bottom:5px;
+ right:6px;
+ transform:rotate(180deg);
+ font-size:19px;
+ font-weight:bold;
+}
+.card.hearts{color:#c3202b}
+.card.small{width:45px;height:65px}
+.card.small .corner,
+.card.small .bottom{font-size:13px}
+.card.small .middle{font-size:24px}
+.card.back{
+ background:
+ repeating-linear-gradient(45deg,
+ #9b2532 0,#9b2532 4px,
+ #c34b50 4px,#c34b50 6px);
+ border:4px solid #eee6d8;
+ color:#fff4c9;
+}
+.card.back:after{
+ content:"✥";
+ font-size:28px;
+}
+.card.playable{
+ cursor:pointer;
+ box-shadow:0 0 12px #83ffbbaa;
+ border-color:#81eeb2;
+}
+.card.playable:hover{
+ transform:translateY(-17px);
+ z-index:5;
+}
+.card.disabled{filter:brightness(.73)}
+.cards{
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ flex-wrap:wrap;
+ gap:5px;
+ min-height:70px;
+ padding:8px;
+}
+#hand{padding-top:26px}
+#center{
+ text-align:center;
+ margin:20px auto;
+ padding:16px;
+ min-height:190px;
+ background:#002c201f;
+ border:1px solid #ffffff20;
+ border-radius:25px;
+}
+#message{
+ font-weight:bold;
+ font-size:19px;
+ color:#ffe49e;
+ min-height:30px;
+ margin:12px;
+}
+#pile .card+.card{margin-left:-16px}
+#pile .card{animation:appear .25s ease}
+@keyframes appear{
+ from{opacity:.2;transform:translateY(-10px)}
+ to{opacity:1;transform:translateY(0)}
+}
+#actions{
+ display:flex;
+ justify-content:center;
+ gap:10px;
+ flex-wrap:wrap;
+ margin:14px;
+}
+#actions button{min-width:150px}
+.take{background:linear-gradient(#9e633b,#6b351e)}
+.stump{background:linear-gradient(#b78a3f,#825722)}
+.tg-share{background:linear-gradient(#2AABEE,#229ED9);border-color:#64c5f5}
+#myStumps{min-height:10px}
+#info{
+ display:flex;
+ flex-wrap:wrap;
+ justify-content:center;
+ gap:20px;
+ font-size:16px;
+ margin:10px;
+}
+#log{
+ max-width:1100px;
+ margin:14px auto;
+ padding:14px 20px;
+ background:#0003;
+ border-radius:12px;
+ color:#b4d4c1;
+ font-size:13px;
+ line-height:1.7;
+}
+#result{
+ max-width:500px;
+ margin:15px auto;
+ background:#071e17;
+ border:2px solid var(--gold);
+ border-radius:18px;
+ padding:20px;
+ text-align:center;
+}
+#settings{
+ margin:18px 0;
+ line-height:2;
+}
+#rules{
+ text-align:left;
+ font-size:14px;
+ line-height:1.6;
+ color:#d0e7d9;
+}
+@media(max-width:700px){
+ #table{border-width:7px;border-radius:28px;padding:8px}
+ .card{width:57px;height:86px}
+ .card .middle{font-size:31px}
+ .card .corner,.card .bottom{font-size:15px}
+ .player{min-width:100px;padding:8px;font-size:13px}
+ #players{gap:5px}
+ #menu,#lobby{margin:18px 10px;padding:20px}
+ #center{padding:7px;margin:10px auto}
+ .toolbar{padding:10px}
+ .brand{font-size:19px}
+ #hand{gap:3px}
+}
+</style>
+</head>
+
+<body>
+
+<div id="status"></div>
+
+<section id="menu">
+ <div class="logo">♠ <span class="red">♥ ♦</span> ♣</div>
+ <h1>ПЕНЁК</h1>
+ <div class="gold" style="letter-spacing:8px">ONLINE</div>
+ <br>
+ <input id="name" maxlength="18" placeholder="Введите ваше имя">
+ <button id="create">СОЗДАТЬ КОМНАТУ</button>
+ <button id="join" class="hidden">ВОЙТИ В ИГРУ</button>
+ <details id="rules">
+  <summary>Правила игры</summary>
+  <p>36 карт. У каждого игрока два закрытых пенька.</p>
+  <p>При раздаче накрывайте карты следующим рангом,
+  независимо от масти. После туза идёт шестёрка.</p>
+  <p>В основной игре бейте верхнюю карту либо
+  забирайте нижнюю.</p>
+  <p>Пики защищены от козыря. Если пики —
+  козырь, защищены крести.</p>
+  <p>Шестёрка бьёт туза своей масти.</p>
+  <p>После окончания круга поднимите пеньки.
+  Последний игрок — Пенёк.</p>
+ </details>
+ <p class="muted">2–6 игроков • Версия 1.1 (TG)</p>
+</section>
+
+<section id="lobby" class="hidden">
+ <h2>🪵 Комната ожидания</h2>
+ <div class="muted">Пригласите друзей в игру</div>
+ <br>
+ <button id="shareTg" class="tg-share hidden">✈️ ПРИГЛАСИТЬ В TELEGRAM</button>
+ <input id="link" readonly>
+ <button id="copy">📋 СКОПИРОВАТЬ ССЫЛКУ</button>
+ <h3 id="count"></h3>
+ <div id="members"></div>
+ <div id="settings">
+  Раздача:
+  <select id="mode">
+   <option value="manual">Ручная</option>
+   <option value="auto">Автоматическая</option>
+  </select>
+ </div>
+ <button id="start">НАЧАТЬ ИГРУ</button>
+ <p id="waiting" class="muted"></p>
+</section>
+
+<section id="game" class="hidden">
+ <div class="toolbar">
+  <div class="brand">♠ ПЕНЁК</div>
+  <div id="phase"></div>
+  <div>
+   <button id="sound">🔊</button>
+   <button id="invite">Пригласить</button>
+  </div>
+ </div>
+
+ <main id="table">
+  <div id="players"></div>
+  <div id="info"></div>
+
+  <div id="center">
+   <div id="message"></div>
+   <div class="cards" id="pile"></div>
+   <div id="pileInfo" class="muted"></div>
+   <div id="actions"></div>
+  </div>
+
+  <div id="result" class="hidden"></div>
+  <div id="myName" class="center gold"></div>
+  <div class="cards" id="myStumps"></div>
+  <div class="cards" id="hand"></div>
+ </main>
+
+ <div id="log"></div>
+</section>
+
+<script>
+"use strict";
+
+// === НАСТРОЙКИ TELEGRAM MINI APP ===
+const BOT_USERNAME = "YOUR_BOT_USERNAME"; // Имя бота без @ (например: PenekOnlineBot)
+const APP_NAME = "game"; // Короткое имя из /newapp в @BotFather (или "" для Main Mini App)
+// ===================================
+
+const tg = window.Telegram?.WebApp;
+const inTg = Boolean(tg && tg.initData);
+
+if (inTg) {
+ tg.ready();
+ tg.expand();
+ tg.disableVerticalSwipes?.();
+ tg.setHeaderColor?.("#071e17");
+ tg.setBackgroundColor?.("#071a13");
+}
+
+function haptic(style = "light") {
+ try { tg?.HapticFeedback?.impactOccurred(style); } catch (e) {}
+}
+
+const $=id=>document.getElementById(id);
+const R=["6","7","8","9","10","В","Д","К","Т"];
+const S=["♠","♥","♦","♣"];
+
+let peer,hostConnection,host=false,me="",room="";
+let connections=new Map();
+let g=null,view=null;
+let audio=null,soundOn=true,autoTimer;
+
+function status(t){$("status").textContent=t}
+function show(id){
+ for(const n of ["menu","lobby","game"])
+  $(n).classList.toggle("hidden",n!==id);
+}
+function el(tag,text,cls){
+ const e=document.createElement(tag);
+ if(text!==undefined)e.textContent=text;
+ if(cls)e.className=cls;
+ return e;
+}
+function btn(text,fn,cls){
+ const b=el("button",text,cls);
+ b.onclick=()=>{haptic("light");fn();};
+ return b;
+}
+
+function initSound(){
+ try{
+  if(!audio)audio=new AudioContext();
+  audio.resume();
+ }catch(e){}
+}
+
+function beep(freq=320){
+ if(!soundOn||!audio)return;
+ try{
+  const o=audio.createOscillator();
+  const gain=audio.createGain();
+  o.type="triangle";
+  o.frequency.value=freq;
+  o.connect(gain);
+  gain.connect(audio.destination);
+  gain.gain.setValueAtTime(.09,audio.currentTime);
+  gain.gain.exponentialRampToValueAtTime(
+    .001,audio.currentTime+.14
+  );
+  o.start();
+  o.stop(audio.currentTime+.15);
+ }catch(e){}
+}
+
+function rank(c){return c%9}
+function suit(c){return Math.floor(c/9)}
+function label(c){return R[rank(c)]+S[suit(c)]}
+
+function card(c,small=false){
+ const d=el("div",undefined,
+  "card"+(small?" small":""));
+ if(c===null){
+  d.classList.add("back");
+  return d;
+ }
+ if([1,2].includes(suit(c)))d.classList.add("hearts");
+ d.append(
+  el("span",R[rank(c)],"corner"),
+  el("span",S[suit(c)],"middle"),
+  el("span",R[rank(c)],"bottom")
+ );
+ return d;
+}
+
+function beats(c,top,trump){
+ if(top===undefined)return true;
+ const a=suit(c),b=suit(top);
+ const protectedSuit=trump===0?3:0;
+ if(a===b){
+  return rank(c)>rank(top)||
+   (rank(c)===0&&rank(top)===8);
+ }
+ if(b===protectedSuit)return false;
+ return a===trump&&b!==trump;
+}
+
+function shuffle(){
+ const a=Array.from({length:36},(_,i)=>i);
+ for(let i=35;i>0;i--){
+  const range=i+1;
+  const limit=Math.floor(4294967296/range)*range;
+  const u=new Uint32Array(1);
+  do{
+   crypto.getRandomValues(u);
+  }while(u[0]>=limit);
+  const j=u[0]%range;
+  [a[i],a[j]]=[a[j],a[i]];
+ }
+ return a;
+}
+
+function player(id,name){
+ return {
+  id,name,hand:[],stumps:[],
+  out:false,place:0,online:true
+ };
+}
+
+function log(t){
+ g.log.push(t);
+ if(g.log.length>12)g.log.shift();
+}
+
+function active(){
+ return g.ps.filter(p=>!p.out);
+}
+
+function next(i){
+ for(let k=1;k<=g.ps.length;k++){
+  const n=(i+k)%g.ps.length;
+  if(!g.ps[n].out)return n;
+ }
+ return i;
+}
+
+function startGame(){
+ if(!host||!g||g.ps.length<2||
+   g.ps.some(p=>!p.online))return;
+ if(!["lobby","end"].includes(g.phase))return;
+
+ const oldLoser=g.loser;
+ const ps=g.ps.map(p=>player(p.id,p.name));
+
+ let dealer=ps.findIndex(p=>p.id===oldLoser);
+ if(dealer<0)dealer=Math.floor(Math.random()*ps.length);
+
+ g={
+  ps,phase:"deal",deck:shuffle(),
+  turn:dealer,dealer,trump:null,
+  pending:null,targets:[],pile:[],
+  discard:0,log:[],places:[],
+  mode:$("mode").value,
+  goal:ps.length,lastPlayed:-1,
+  resume:dealer,stumpQueue:[],loser:null
+ };
+
+ for(let r=0;r<2;r++)
+  for(const p of ps)p.stumps.push(g.deck.pop());
+
+ for(const p of ps)p.hand.push(g.deck.pop());
+
+ log("Раздаёт "+ps[dealer].name);
+ publish();
+}
+
+function draw(i){
+ if(g.phase!=="deal"||g.turn!==i||
+   g.pending!==null||!g.deck.length)return;
+
+ const c=g.deck.pop();
+ const p=g.ps[i];
+
+ if(!g.deck.length){
+  p.hand.push(c);
+  g.trump=suit(c);
+  g.phase="play";
+  g.goal=active().length;
+  log(p.name+" поднял козырь "+label(c));
+  log("Первый ход: "+p.name);
+  for(const x of g.ps)
+   x.hand.sort((a,b)=>a-b);
+  return;
+ }
+
+ g.targets=[];
+ g.ps.forEach((x,j)=>{
+  const top=x.hand[x.hand.length-1];
+  if((rank(top)+1)%9===rank(c))
+   g.targets.push(j);
+ });
+
+ if(!g.targets.length){
+  p.hand.push(c);
+  log(p.name+" вытянул "+label(c)+
+   " — оставляет себе");
+  g.turn=next(i);
+  return;
+ }
+
+ g.pending=c;
+ if(g.targets.length===1)
+  cover(i,g.targets[0]);
+}
+
+function cover(i,j){
+ if(g.phase!=="deal"||i!==g.turn||
+   g.pending===null||!g.targets.includes(j))return;
+
+ const c=g.pending;
+ g.ps[j].hand.push(c);
+ log(g.ps[i].name+" накрыл картой "+
+     label(c)+" игрока "+g.ps[j].name);
+ g.pending=null;
+ g.targets=[];
+}
+
+function finishPlayer(i){
+ const p=g.ps[i];
+ if(p.out||p.hand.length||p.stumps.length)return;
+
+ p.out=true;
+ p.place=g.places.length+1;
+ g.places.push(p.id);
+ log(p.name+" вышел. Место №"+p.place);
+
+ if(active().length===1){
+  const loser=active()[0];
+  loser.place=g.ps.length;
+  g.loser=loser.id;
+  g.places.push(loser.id);
+  g.phase="end";
+  log("Пенёк: "+loser.name);
+ }
+}
+
+function endRound(leader){
+ g.discard+=g.pile.length;
+ g.pile=[];
+ g.lastPlayed=-1;
+ g.resume=g.ps[leader].out?next(leader):leader;
+
+ g.goal=active().length;
+ g.stumpQueue=[];
+
+ g.ps.forEach((p,i)=>{
+  if(!p.out&&!p.hand.length&&p.stumps.length)
+   g.stumpQueue.push(i);
+ });
+
+ if(g.stumpQueue.length){
+  g.phase="stumps";
+  g.turn=g.stumpQueue[0];
+ }else{
+  g.phase="play";
+  g.turn=g.resume;
+ }
+}
+
+function play(i,c){
+ if(g.phase!=="play"||g.turn!==i)return;
+
+ const p=g.ps[i];
+ const pos=p.hand.indexOf(c);
+ if(pos<0)return;
+
+ const top=g.pile[g.pile.length-1];
+ if(!beats(c,top,g.trump))return;
+
+ p.hand.splice(pos,1);
+ g.pile.push(c);
+ g.lastPlayed=i;
+
+ log(p.name+" положил "+label(c));
+ finishPlayer(i);
+
+ if(g.phase==="end")return;
+
+ if(g.pile.length>=g.goal){
+  log("Отбой!");
+  endRound(i);
+ }else{
+  g.turn=next(i);
+ }
+}
+
+function take(i){
+ if(g.phase!=="play"||g.turn!==i||
+   !g.pile.length)return;
+
+ const c=g.pile.shift();
+ const p=g.ps[i];
+
+ p.hand.push(c);
+ p.hand.sort((a,b)=>a-b);
+ log(p.name+" забрал нижнюю карту "+label(c));
+
+ if(!g.pile.length){
+  endRound(g.lastPlayed);
+ }else{
+  g.turn=next(i);
+ }
+}
+
+function takeStumps(i){
+ if(g.phase!=="stumps"||
+   g.stumpQueue[0]!==i)return;
+
+ const p=g.ps[i];
+ p.hand.push(...p.stumps);
+ p.stumps=[];
+ p.hand.sort((a,b)=>a-b);
+
+ log(p.name+": «Беру пеньки!»");
+ g.stumpQueue.shift();
+
+ if(g.stumpQueue.length){
+  g.turn=g.stumpQueue[0];
+ }else{
+  g.phase="play";
+  g.turn=g.resume;
+ }
+}
+
+function action(id,a){
+ if(!host||!g||!a||typeof a!=="object")return;
+
+ const i=g.ps.findIndex(p=>p.id===id);
+ if(i<0||g.turn!==i||
+   g.ps.some(p=>!p.online))return;
+
+ switch(a.type){
+  case "draw":draw(i);break;
+  case "cover":cover(i,a.target);break;
+  case "play":play(i,a.card);break;
+  case "take":take(i);break;
+  case "stumps":takeStumps(i);break;
+  default:return;
+ }
+ publish();
+}
+
+function send(a){
+ initSound();
+ haptic("medium");
+ if(host)action(me,a);
+ else if(hostConnection?.open)
+  hostConnection.send({kind:"action",action:a});
+}
+
+function snapshot(id){
+ return {
+  phase:g.phase,
+  ps:g.ps.map(p=>({
+   id:p.id,name:p.name,count:p.hand.length,
+   stumps:p.stumps.length,
+   hand:p.id===id?[...p.hand]:[],
+   top:g.phase==="deal"?
+    p.hand[p.hand.length-1]:null,
+   place:p.place,out:p.out,
+   online:p.online
+  })),
+  turn:g.turn,
+  trump:g.trump,
+  deck:g.deck?.length||0,
+  pile:[...(g.pile||[])],
+  pending:g.pending,
+  targets:[...(g.targets||[])],
+  goal:g.goal,
+  discard:g.discard,
+  log:[...(g.log||[])],
+  mode:g.mode,
+  loser:g.loser
+ };
+}
+
+function publish(){
+ if(!host||!g)return;
+ clearTimeout(autoTimer);
+
+ receive(snapshot(me));
+
+ for(const [id,c] of connections){
+  if(c.open)c.send({
+   kind:"state",state:snapshot(id)
+  });
+ }
+
+ if(g.phase==="deal"&&g.mode==="auto"&&
+    g.pending===null&&g.ps.every(p=>p.online)){
+  autoTimer=setTimeout(()=>{
+   if(g.phase!=="deal"||
+      g.ps.some(p=>!p.online))return;
+   draw(g.turn);
+   publish();
+  },850);
+ }
+}
+
+function receive(s){
+ const prev=view;
+ view=s;
+ if(prev&&s.phase!=="lobby")beep();
+ render();
+}
+
+function render(){
+ const v=view;
+ if(!v)return;
+
+ const mine=v.ps.findIndex(p=>p.id===me);
+ if(mine<0)return;
+
+ const p=v.ps[mine];
+ const paused=v.ps.some(x=>!x.online);
+
+ if(v.phase==="lobby"){
+  show("lobby");
+  $("members").replaceChildren();
+  $("count").textContent="Игроки: "+v.ps.length+"/6";
+
+  v.ps.forEach((x,i)=>{
+   const row=el("div",undefined,"person");
+   row.append(
+    el("span",(i===0?"👑 ":"👤 ")+x.name+
+      (x.id===me?" (Вы)":"")),
+    el("span","🟢")
+   );
+   $("members").append(row);
+  });
+
+  $("settings").classList.toggle("hidden",!host);
+  $("start").classList.toggle("hidden",!host);
+  $("start").disabled=v.ps.length<2;
+  $("waiting").textContent=host?
+   "Пригласите друзей. Минимум два игрока.":
+   "Ожидаем начала игры...";
+  return;
+ }
+
+ show("game");
+
+ const turn=v.ps[v.turn];
+ const myTurn=v.turn===mine&&!paused;
+ const dealing=v.phase==="deal";
+
+ $("phase").textContent=
+  dealing?"Распределение карт":
+  v.phase==="end"?"Партия завершена":
+  v.phase==="stumps"?"Поднятие пеньков":
+  "Основная игра";
+
+ $("players").replaceChildren();
+
+ v.ps.forEach((x,i)=>{
+  if(i===mine)return;
+
+  const d=el("div",undefined,
+   "player"+(i===v.turn&&v.phase!=="end"?" active":""));
+
+  d.append(el("div",
+   (x.online?"":"🔴 ")+x.name,"playerName"));
+
+  if(x.out){
+   d.append(el("div","Место №"+x.place,"gold"));
+  }else{
+   d.append(el("div","Карт: "+x.count,"muted"));
+
+   const cards=el("div",undefined,"cards");
+
+   if(dealing){
+    cards.append(card(x.top,true));
+   }else{
+    for(let n=0;n<Math.min(x.count,3);n++)
+     cards.append(card(null,true));
+   }
+   d.append(cards);
+   d.append(el("div","🪵 Пеньки: "+x.stumps,"muted"));
+  }
+
+  $("players").append(d);
+ });
+
+ $("info").replaceChildren();
+
+ if(dealing){
+  $("info").append(
+   el("span","В колоде: "+v.deck),
+   el("span","Режим: "+
+    (v.mode==="auto"?"автоматический":"ручной"))
+  );
+ }else{
+  $("info").append(
+   el("span","Козырь: "+S[v.trump],"gold"),
+   el("span","Защита: "+S[v.trump===0?3:0]),
+   el("span","Отбой: "+v.discard+" карт")
+  );
+ }
+
+ $("pile").replaceChildren();
+ $("actions").replaceChildren();
+ $("pileInfo").textContent="";
+ $("result").classList.add("hidden");
+
+ let message="";
+
+ if(paused&&v.phase!=="end"){
+  message="⏸ Игрок отключился. Партия приостановлена.";
+ }else if(dealing){
+  if(v.pending!==null){
+   message=myTurn?
+    "Выберите, кому положить карту":
+    turn.name+" выбирает игрока";
+  }else{
+   message=myTurn?"Ваша очередь вытягивать карту":
+    "Вытягивает: "+turn.name;
+  }
+ }else if(v.phase==="play"){
+  message=myTurn?
+   (v.pile.length?"Ваш ход — побейте или возьмите":
+     "Ваш ход — положите любую карту"):
+   "Ходит: "+turn.name;
+ }else if(v.phase==="stumps"){
+  message=myTurn?"Поднимите ваши пеньки":
+   turn.name+" поднимает пеньки";
+ }
+
+ $("message").textContent=message;
+
+ if(dealing){
+  $("pile").append(card(null));
+  if(v.pending!==null){
+   $("pile").append(card(v.pending));
+  }
+
+  if(myTurn&&v.pending!==null){
+   for(const i of v.targets){
+    $("actions").append(btn(
+     i===mine?"Положить себе":
+     "Положить: "+v.ps[i].name,
+     ()=>send({type:"cover",target:i})
+    ));
+   }
+  }else if(myTurn&&v.mode==="manual"){
+   $("actions").append(btn(
+    v.deck===1?"ОТКРЫТЬ КОЗЫРЬ":"ВЫТЯНУТЬ КАРТУ",
+    ()=>send({type:"draw"})
+   ));
+  }
+
+ }else{
+  for(const c of v.pile)$("pile").append(card(c));
+
+  if(v.phase==="play"){
+   $("pileInfo").textContent=
+    "Нижняя ←  "+v.pile.length+"/"+v.goal+
+    " до отбоя  → Верхняя";
+
+   if(myTurn&&v.pile.length){
+    $("actions").append(btn(
+     "ЗАБРАТЬ "+label(v.pile[0]),
+     ()=>send({type:"take"}),"take"
+    ));
+   }
+  }
+
+  if(myTurn&&v.phase==="stumps"){
+   $("actions").append(btn(
+    "🪵 БЕРУ ПЕНЬКИ",
+    ()=>send({type:"stumps"}),"stump"
+   ));
+  }
+ }
+
+ $("myName").textContent=
+  "ВЫ — "+p.name+" • Карт: "+p.count+
+  (p.out?" • Место №"+p.place:"");
+
+ $("myStumps").replaceChildren();
+ for(let i=0;i<p.stumps;i++)
+  $("myStumps").append(card(null,true));
+
+ $("hand").replaceChildren();
+
+ if(dealing){
+  $("hand").append(card(p.top));
+ }else{
+  const top=v.pile[v.pile.length-1];
+
+  for(const c of p.hand){
+   const d=card(c);
+   const can=myTurn&&v.phase==="play"&&
+    beats(c,top,v.trump);
+
+   if(can){
+    d.classList.add("playable");
+    d.onclick=()=>send({type:"play",card:c});
+   }else if(v.phase==="play"&&myTurn){
+    d.classList.add("disabled");
+   }
+
+   $("hand").append(d);
+  }
+ }
+
+ $("log").replaceChildren();
+ for(const t of v.log.slice(-5))
+  $("log").append(el("div","• "+t));
+
+ if(v.phase==="end"){
+  $("result").classList.remove("hidden");
+  $("result").replaceChildren();
+  $("message").textContent="Партия окончена";
+
+  const order=[...v.ps].sort((a,b)=>a.place-b.place);
+  $("result").append(el("h2","🏆 Результаты"));
+
+  for(const x of order){
+   $("result").append(el("p",
+    x.id===v.loser?"🪵 "+x.name+" — ПЕНЁК":
+    (x.place===1?"🥇 ":"")+x.place+". "+x.name
+   ));
+  }
+
+  if(host){
+   $("result").append(btn(
+    "СЫГРАТЬ ЕЩЁ",startGame
+   ));
+  }else{
+   $("result").append(el("p",
+    "Ожидаем новую партию от организатора","muted"));
+  }
+ }
+}
+
+function invitation(){
+ if (inTg && BOT_USERNAME && BOT_USERNAME !== "YOUR_BOT_USERNAME") {
+  const path = APP_NAME ? `${BOT_USERNAME}/${APP_NAME}` : BOT_USERNAME;
+  return `https://t.me/${path}?startapp=${room}`;
+ }
+ return location.href.split("#")[0]+"#"+room;
+}
+
+function shareInTelegram(){
+ const link = invitation();
+ const text = "Заходи играть в ПЕНЁК! 🪵♠️";
+ const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(text)}`;
+ if (inTg) {
+  tg.openTelegramLink(shareUrl);
+ } else {
+  copyLink();
+ }
+}
+
+async function copyLink(){
+ const link=invitation();
+ try{
+  await navigator.clipboard.writeText(link);
+  status("Ссылка скопирована!");
+ }catch(e){
+  prompt("Скопируйте ссылку:",link);
+ }
+}
+
+function getName(){
+ const n=$("name").value.trim().slice(0,18);
+ if(!n){
+  status("Введите имя");
+  return null;
+ }
+ try{localStorage.setItem("penekName",n)}catch(e){}
+ return n;
+}
+
+function makePeer(){
+ if(typeof Peer==="undefined"){
+  status("Не удалось загрузить PeerJS. Проверьте интернет.");
+  return null;
+ }
+ const p=new Peer();
+ p.on("error",e=>{
+  status("Ошибка соединения: "+e.type+
+    ". Проверьте ссылку и интернет.");
+ });
+ return p;
+}
+
+function createRoom(){
+ const name=getName();
+ if(!name||peer)return;
+
+ initSound();
+ haptic("medium");
+ status("Создаём комнату...");
+ host=true;
+ peer=makePeer();
+ if(!peer)return;
+
+ peer.on("open",id=>{
+  me=id;
+  room=id;
+  $("link").value=invitation();
+
+  g={
+   ps:[player(me,name)],
+   phase:"lobby",turn:0,
+   log:[],mode:"manual"
+  };
+
+  status("");
+  publish();
+ });
+
+ peer.on("connection",c=>{
+  let registered=false;
+
+  c.on("data",data=>{
+   if(!data||typeof data!=="object")return;
+
+   if(data.kind==="join"&&!registered){
+    const name=String(data.name||"").trim().slice(0,18);
+
+    if(!g||g.phase!=="lobby"||
+       g.ps.length>=6||!name||
+       g.ps.some(p=>p.id===c.peer)){
+     c.send({kind:"reject",
+      reason:"Комната заполнена или игра уже началась."});
+     return;
+    }
+
+    registered=true;
+    connections.set(c.peer,c);
+    g.ps.push(player(c.peer,name));
+    publish();
+    return;
+   }
+
+   if(registered&&data.kind==="action"&&
+      connections.get(c.peer)===c){
+    action(c.peer,data.action);
+   }
+  });
+
+  c.on("close",()=>{
+   if(!registered||connections.get(c.peer)!==c)return;
+
+   connections.delete(c.peer);
+   if(g.phase==="lobby"){
+    g.ps=g.ps.filter(p=>p.id!==c.peer);
+   }else{
+    const p=g.ps.find(p=>p.id===c.peer);
+    if(p)p.online=false;
+   }
+   publish();
+  });
+ });
+}
+
+function joinRoom(){
+ const name=getName();
+ if(!name||peer)return;
+
+ initSound();
+ haptic("medium");
+ status("Подключаемся к комнате...");
+ peer=makePeer();
+ if(!peer)return;
+
+ peer.on("open",id=>{
+  me=id;
+  $("link").value=invitation();
+
+  hostConnection=peer.connect(room,{reliable:true});
+
+  hostConnection.on("open",()=>{
+   hostConnection.send({kind:"join",name});
+  });
+
+  hostConnection.on("data",data=>{
+   if(data.kind==="state"){
+    status("");
+    receive(data.state);
+   }
+   if(data.kind==="reject"){
+    status(data.reason);
+   }
+  });
+
+  hostConnection.on("close",()=>{
+   status("Соединение с организатором потеряно.");
+  });
+
+  hostConnection.on("error",()=>{
+   status("Не удалось подключиться к комнате.");
+  });
+ });
+}
+
+$("create").onclick=createRoom;
+$("join").onclick=joinRoom;
+$("copy").onclick=copyLink;
+$("shareTg").onclick=shareInTelegram;
+$("invite").onclick=inTg?shareInTelegram:copyLink;
+$("start").onclick=startGame;
+
+if (inTg) {
+ $("shareTg").classList.remove("hidden");
+}
+
+$("sound").onclick=()=>{
+ initSound();
+ soundOn=!soundOn;
+ $("sound").textContent=soundOn?"🔊":"🔇";
+ if(soundOn)beep(550);
+};
+
+// Автоподстановка имени из Telegram или localStorage
+try{
+ const saved = localStorage.getItem("penekName");
+ const tgUser = tg?.initDataUnsafe?.user;
+ const tgName = tgUser ? (tgUser.first_name || tgUser.username || "") : "";
+ $("name").value = saved || tgName.slice(0,18);
+}catch(e){}
+
+// Читаем ID комнаты из Telegram startapp или из #хэша
+room = tg?.initDataUnsafe?.start_param || location.hash.slice(1);
+
+if(room){
+ $("create").classList.add("hidden");
+ $("join").classList.remove("hidden");
+ status("Вас пригласили сыграть в ПЕНЁК!");
+}
+</script>
+
+</body>
+</html>
