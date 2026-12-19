@@ -392,7 +392,7 @@ h2{color:var(--gold)}
 "use strict";
 
 // === НАСТРОЙКИ TELEGRAM MINI APP ===
-const BOT_USERNAME = "@peniokkk_bot"; // Имя бота без @ (например: PenekOnlineBot)
+const BOT_USERNAME = "peniokkk_bot"; // Имя бота без @ (например: PenekOnlineBot)
 const APP_NAME = "Pen_OK"; // Короткое имя из /newapp в @BotFather (или "" для Main Mini App)
 // ===================================
 
@@ -1033,8 +1033,8 @@ function render(){
 }
 
 function invitation(){
- if (inTg && BOT_USERNAME && BOT_USERNAME !== "YOUR_BOT_USERNAME") {
-  const path = APP_NAME ? `${BOT_USERNAME}/${APP_NAME}` : BOT_USERNAME;
+ if (inTg && peniokkk_bot && peniokkk_bot !== "peniokkk_bot") {
+  const path = Pen_OK ? `${peniokkk_bot}/${Pen_OK}` : peniokkk_bot;
   return `https://t.me/${path}?startapp=${room}`;
  }
  return location.href.split("#")[0]+"#"+room;
